@@ -1,0 +1,8 @@
+# local/runtime
+cache/
+out/
+research/
+.env
+__pycache__/
+*.pyc
+.DS_Store

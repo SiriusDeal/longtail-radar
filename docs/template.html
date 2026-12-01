@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solana Narrative Rotation Radar</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--line:#1f2a3d;--tx:#e6edf7;--mut:#8fa1bd;--g:#19c37d;--r:#ef4d5b;--y:#f5b942;--p:#9b6bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Inter,Roboto,sans-serif}
+header{padding:26px 32px 10px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:24px}h1 span{color:var(--p)}.sub{color:var(--mut)}
+main{padding:10px 32px 40px;max-width:1280px;margin:auto}
+.alerts{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.alert{background:#2a1a1f;border:1px solid #5b2430;color:#ffb3bb;padding:8px 12px;border-radius:10px}
+.none{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 12px;border-radius:10px}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px}.rank{color:var(--mut);font-weight:600;margin-right:6px}
+.heat{float:right;font-size:26px;font-weight:700}
+.bar{height:6px;background:#1c2536;border-radius:4px;margin:8px 0}.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--y),var(--g))}
+.comps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.comp{font-size:11px;color:var(--mut);text-align:center}
+.comp b{display:block;color:var(--tx);font-size:15px}
+.leader{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.leader small{color:var(--mut)}
+.pos{color:var(--g)}.neg{color:var(--r)}.tag{background:#2b2147;color:#c8b3ff;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12px}
+th:nth-child(1),td:nth-child(1),th:nth-child(2),td:nth-child(2){text-align:left}
+h2{margin:26px 0 10px;font-size:16px}
+details{margin:10px 0;color:var(--mut)}code{background:#1c2536;padding:1px 5px;border-radius:5px}
+footer{color:var(--mut);padding:20px 32px;border-top:1px solid var(--line);font-size:12px}footer a{color:var(--p)}
+</style></head><body>
+<header><div><h1>Solana <span>Narrative Rotation</span> Radar</h1><div class="sub">Which narrative is heating up before it trends — and who's leading it early.</div></div>
+<div class="sub" id="gen"></div></header>
+<main>
+<div class="alerts" id="alerts"></div>
+<div class="top3" id="top3"></div>
+<h2>All narratives</h2><table id="tbl"></table>
+<details><summary>How the heat score works</summary>
+<p>Heat (0–100) = percentile-rank blend across narratives: <b>Momentum 25%</b> (median 24h move of Solana tokens + category market-cap change), <b>Acceleration 20%</b> (today's move vs. average daily move of the last 7d), <b>Volume surge 20%</b> (24h volume ÷ market cap), <b>Breadth 10%</b> (share of tokens up), <b>Onchain 25%</b> (Solana trending pools + brand-new pools + their volume/liquidity from GeckoTerminal).
+Early leaders: Solana-native tokens in the narrative ($1M–$400M mcap) ranked by 24h move, turnover, acceleration, plus a bonus if they have a trending Solana pool. Breakout alert: heat jump ≥15 or rank jump ≥3 vs the previous snapshot, or (first run) heat ≥70 with accelerating volume.</p></details>
+</main>
+<footer>Data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a> (CoinGecko + GeckoTerminal onchain Solana pools). Not financial advice — heuristic ranking from public data.</footer>
+<script>
+const D=/*__DATA__*/null;
+const $=s=>document.querySelector(s);
+const usd=x=>{for(const[d,s]of[[1e9,'B'],[1e6,'M'],[1e3,'K']])if(Math.abs(x)>=d)return '$'+(x/d).toFixed(1)+s;return '$'+Math.round(x)};
+const pc=x=>`<span class="${x>=0?'pos':'neg'}">${x>=0?'+':''}${x.toFixed(1)}%</span>`;
+$('#gen').textContent='Snapshot '+D.generated_at.replace('T',' ').replace('+00:00',' UTC');
+const br=D.narratives.filter(n=>n.breakout);
+$('#alerts').innerHTML=br.length?br.map(n=>`<div class="alert">🚨 <b>${n.name}</b> — ${n.breakout_reasons.join('; ')}</div>`).join(''):'<div class="none">No breakouts flagged in this snapshot.</div>';
+$('#top3').innerHTML=D.narratives.slice(0,3).map(n=>`<div class="card"><span class="heat">${n.heat}</span><h3><span class="rank">#${n.rank}</span>${n.name}${n.breakout?'<span class="tag">BREAKOUT</span>':''}</h3>
+<div class="sub">${n.sol_tokens} Solana tokens · ${usd(n.sol_mcap)} mcap · ${usd(n.sol_volume)} 24h vol</div>
+<div class="bar"><i style="width:${n.heat}%"></i></div>
+<div class="comps">${Object.entries(n.components).map(([k,v])=>`<div class="comp"><b>${v}</b>${k}</div>`).join('')}</div>
+${n.leaders.map(l=>`<div class="leader"><div><b>${l.symbol}</b>${l.onchain_trending?'<span class="tag">🔥 trending pool</span>':''}<br><small>${l.name} · mcap ${usd(l.mcap)} · vol ${usd(l.volume)}</small></div><div style="text-align:right">${pc(l.ch_24h)}<br><small>7d ${pc(l.ch_7d)}</small></div></div>`).join('')}</div>`).join('');
+$('#tbl').innerHTML='<tr><th>#</th><th>Narrative</th><th>Heat</th><th>Δ vs prev</th><th>Med 24h</th><th>Med 7d</th><th>Turnover</th><th>New pools</th><th>Trending pools</th><th>Top early leader</th></tr>'+
+D.narratives.map(n=>`<tr><td>${n.rank}</td><td>${n.name}${n.breakout?' 🚨':''}</td><td><b>${n.heat}</b></td><td>${n.heat_delta==null?'–':(n.heat_delta>0?'+':'')+n.heat_delta}</td><td>${pc(n.med_24h)}</td><td>${pc(n.med_7d)}</td><td>${(n.turnover*100).toFixed(0)}%</td><td>${n.onchain.new_pools}</td><td>${n.onchain.trend_pools}</td><td>${n.leaders[0]?n.leaders[0].symbol:'–'}</td></tr>`).join('');
+</script></body></html>
