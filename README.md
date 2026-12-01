@@ -1,43 +1,69 @@
-# Solana Narrative Rotation Radar (prototype)
+# Solana Narrative Rotation Radar
 
-Which Solana narrative (memes, AI agents, RWA, tokenized stocks, DePIN, launchpads…) is heating up *before* it trends, and which early leader tokens are driving it. Daily snapshot + breakout alerts + static dashboard.
+A daily Solana radar that flags which narratives are heating up before they trend, and names the early-leader tokens driving them.
 
-**Data by CoinGecko API.** Not financial advice.
+Built 1–15 Dec 2026 for the [CoinGecko API × Superteam Long Tail](https://superteam.fun/earn/hackathon/long-tail) hackathon (Analytics, Data & Media track).
 
-## Run
+**Data by [CoinGecko API](https://www.coingecko.com/en/api).** Not financial advice.
+
+![Dashboard — breakout alerts and the top three narratives](docs/screenshots/01-dashboard.png)
+
+## Setup
+
+Stdlib only, Python 3.9+. No backend.
 
 ```bash
-# optional: Analyst/Pro key (never commit the real value)
-export COINGECKO_API_KEY=   # see .env.example
+git clone <this-repo>
+cd longtail-radar
+cp .env.example .env
+# optional but recommended: paste an Analyst/Pro key into .env
+#   COINGECKO_API_KEY=...
+set -a && [ -f .env ] && . ./.env && set +a
 python3 radar/radar.py
 ```
 
-Stdlib only, Python 3.9+. Writes `out/latest.json`, `out/snapshot.md`, `out/history/<date>.json`, and `docs/index.html` (open in a browser; no backend needed).
+Then open `docs/index.html` in a browser. The runner also writes `out/latest.json`, `out/snapshot.md`, and `out/history/<date>.json`.
 
-When `COINGECKO_API_KEY` is set, requests go to `https://pro-api.coingecko.com/api/v3` with the `x-cg-pro-api-key` header. Otherwise the runner falls back to public `api.coingecko.com` and `api.geckoterminal.com`. The key is never printed, logged, cached, or written into output files. Cache keys are a hash of path + query only.
+When `COINGECKO_API_KEY` is set, requests go to `https://pro-api.coingecko.com/api/v3` with the `x-cg-pro-api-key` header. Otherwise it falls back to public `api.coingecko.com` and `api.geckoterminal.com`. **Never commit the real key.** It is never printed, logged, cached, or written into output. Cache filenames are a hash of path + query only. See `.env.example`.
+
+A local daily job can accumulate snapshots at 9:00 AM America/New_York (see `scripts/schedule-daily.py`).
+
+## Screenshots
+
+![Top narratives and early leaders](docs/screenshots/02-top-narratives.png)
+
+*Breakout alerts, heat scores, and early-leader tokens for the top three Solana narratives.*
+
+![Full narrative ranking](docs/screenshots/03-rank-table.png)
+
+*Every tracked narrative in one table: heat, median moves, turnover, new and trending Solana pools, and the top early leader.*
+
+![How the heat score is computed](docs/screenshots/04-heat-score.png)
+
+*The scoring model, including the 14-day market-chart baseline and Analyst megafilter.*
 
 ## How CoinGecko API is used
 
 - `/coins/list?include_platform=true` — map CoinGecko coins to Solana mint addresses (Solana-native filter).
 - `/coins/categories` — live category market cap, 24h change, and volume.
 - `/coins/markets?category=…` — category constituents with 1h/24h/7d/30d change, volume, and market cap.
-- `/coins/{id}/market_chart?vs_currency=usd&days=14` — 14-day market-cap and volume history for a Solana basket (top 8 tokens) in each narrative. This is the momentum, acceleration, and volume-surge baseline, so breakout alerts are measured against each narrative's own recent history rather than a first-run threshold.
-- `/onchain/pools/megafilter` (Analyst and above) — Solana pools created in the last 24 hours (`networks=solana`, `sort=pool_created_at_desc`, `pool_created_hour_max=24`), used for new-launch counts per narrative.
+- `/coins/{id}/market_chart?vs_currency=usd&days=14` — 14-day market-cap and volume history for a Solana basket (top 8 tokens) in each narrative. Momentum, acceleration, and volume surge are measured against that history, so a breakout is unusual for *that* narrative, not just a high first-run score.
+- `/onchain/pools/megafilter` (Analyst and above) — Solana pools created in the last 24 hours (`networks=solana`, `sort=pool_created_at_desc`, `pool_created_hour_max=24`), counted per narrative.
 - `/onchain/networks/solana/trending_pools` — trending Solana pools (Pro). If megafilter is unavailable, or no key is set, the runner falls back to public GeckoTerminal `/networks/solana/trending_pools` and `/new_pools`.
 
 ## How Solana is used
 
-Only Solana-native tokens (by mint address on Solana) are scored. Onchain Solana pool activity (new launches in the last 24h plus trending pools) is 25% of the heat score and is used to flag early leaders that already have a trending Solana pool.
+Only Solana-native tokens (by mint address on Solana) are scored. Onchain Solana pool activity — new launches in the last 24 hours plus trending pools — is 25% of the heat score, and it flags early leaders that already have a trending Solana pool.
 
 ## Heat score (0–100)
 
 Percentile-rank blend across narratives:
 
-- Momentum 25% — Solana-basket 1-day market-cap change from `market_chart`, plus the live median 24h move and the category market-cap change.
-- Acceleration 20% — today's basket move minus the mean of the prior week's daily moves.
-- Volume surge 20% — today's basket volume ÷ the prior 7-day median (falls back to 24h volume ÷ market cap without history).
-- Breadth 10% — share of Solana tokens up on the day.
-- Onchain 25% — trending pools × 3 + new pools + their volume/liquidity.
+- **Momentum 25%** — Solana-basket 1-day market-cap change from `market_chart`, plus the live median 24h move and the category market-cap change.
+- **Acceleration 20%** — today’s basket move minus the mean of the prior week’s daily moves.
+- **Volume surge 20%** — today’s basket volume ÷ the prior 7-day median (falls back to 24h volume ÷ market cap without history).
+- **Breadth 10%** — share of Solana tokens up on the day.
+- **Onchain 25%** — trending pools × 3 + new pools + their volume/liquidity.
 
 Early leaders: Solana tokens with $1M–$400M market cap, ranked 0.35 × 24h + 0.30 × turnover + 0.25 × acceleration, plus 0.10 if they have a trending Solana pool.
 
