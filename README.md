@@ -1,12 +1,12 @@
-# Solana Narrative Rotation Radar
+# Turnvane
 
-A daily Solana radar that flags which narratives are heating up before they trend, and names the early-leader tokens driving them.
+A Solana narrative rotation radar that flags which narratives are heating up before they trend, and names the early-leader tokens driving them.
 
-Built 1–15 Dec 2026 for the [CoinGecko API × Superteam Long Tail](https://superteam.fun/earn/hackathon/long-tail) hackathon (Analytics, Data & Media track).
+Built 1–15 Dec 2026 for the [CoinGecko API × Superteam Long Tail](https://superteam.fun/earn/hackathon/long-tail) hackathon (Analytics, Data & Media track). The repo folder is still `longtail-radar`.
 
 **Data by [CoinGecko API](https://www.coingecko.com/en/api).** Not financial advice.
 
-![Dashboard — breakout alerts and the top three narratives](docs/screenshots/01-dashboard.png)
+![Turnvane dashboard — today’s front, heat gauges, and the full rotation](docs/screenshots/01-dashboard.png)
 
 ## Setup
 
@@ -30,17 +30,17 @@ A local daily job can accumulate snapshots at 9:00 AM America/New_York (see `scr
 
 ## Screenshots
 
-![Top narratives and early leaders](docs/screenshots/02-top-narratives.png)
+![Today’s front — top narrative, heat gauge, sparkline, and early-leader chips](docs/screenshots/02-top-narratives.png)
 
-*Breakout alerts, heat scores, and early-leader tokens for the top three Solana narratives.*
+*Today’s front, circular heat gauges, 14-day basket sparklines, and early-leader tokens.*
 
-![Full narrative ranking](docs/screenshots/03-rank-table.png)
+![The rotation table](docs/screenshots/03-rank-table.png)
 
-*Every tracked narrative in one table: heat, median moves, turnover, new and trending Solana pools, and the top early leader.*
+*Every tracked narrative in one table: 14-day trend, heat bar, median moves, new and trending Solana pools, and the top early leader.*
 
-![How the heat score is computed](docs/screenshots/04-heat-score.png)
+![Mobile dashboard](docs/screenshots/04-mobile.png)
 
-*The scoring model, including the 14-day market-chart baseline and Analyst megafilter.*
+*The same snapshot on a narrow screen — hero, runners-up, and a card list instead of the table.*
 
 ## How CoinGecko API is used
 

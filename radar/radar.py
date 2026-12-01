@@ -81,6 +81,7 @@ def basket_baseline(charts):
     prior_vol = vols[-8:-1] if len(vols) >= 8 else vols[:-1]
     med_vol = st.median(prior_vol) if prior_vol else 0.0
     vol_ratio = (vols[-1] / med_vol) if med_vol else 0.0
+    spark = [{"date": d.isoformat(), "mcap": round(daily[d]["mcap"], 2), "vol": round(daily[d]["vol"], 2)} for d in days]
     return {
         "basket_coins": len(charts),
         "days": len(days),
@@ -90,6 +91,7 @@ def basket_baseline(charts):
         "z": z,
         "vol_ratio": vol_ratio,
         "last_mcap": mcaps[-1],
+        "spark": spark,
     }
 
 
