@@ -33,10 +33,10 @@ footer{color:var(--mut);padding:20px 32px;border-top:1px solid var(--line);font-
 <div class="top3" id="top3"></div>
 <h2>All narratives</h2><table id="tbl"></table>
 <details><summary>How the heat score works</summary>
-<p>Heat (0–100) = percentile-rank blend across narratives: <b>Momentum 25%</b> (median 24h move of Solana tokens + category market-cap change), <b>Acceleration 20%</b> (today's move vs. average daily move of the last 7d), <b>Volume surge 20%</b> (24h volume ÷ market cap), <b>Breadth 10%</b> (share of tokens up), <b>Onchain 25%</b> (Solana trending pools + brand-new pools + their volume/liquidity from GeckoTerminal).
-Early leaders: Solana-native tokens in the narrative ($1M–$400M mcap) ranked by 24h move, turnover, acceleration, plus a bonus if they have a trending Solana pool. Breakout alert: heat jump ≥15 or rank jump ≥3 vs the previous snapshot, or (first run) heat ≥70 with accelerating volume.</p></details>
+<p>Heat (0–100) is a percentile-rank blend across narratives: <b>Momentum 25%</b> (Solana-basket 1-day market-cap change from 14-day <code>/coins/{id}/market_chart</code> history, plus the live median 24h move and category market-cap change), <b>Acceleration 20%</b> (today's basket move minus the mean of the prior week of daily moves), <b>Volume surge 20%</b> (today's basket volume ÷ the prior 7-day median), <b>Breadth 10%</b> (share of Solana tokens up on the day), <b>Onchain 25%</b> (Solana trending pools + new pools in the last 24h from the Analyst megafilter, with public GeckoTerminal as fallback).
+Early leaders: Solana-native tokens ($1M–$400M mcap) ranked by 24h move, turnover and acceleration, plus a bonus if they have a trending Solana pool. Breakout alert: heat jump ≥15 or rank jump ≥3 vs the previous saved snapshot, or a basket move ≥1σ above its own prior week (with positive acceleration) or volume ≥1.8× its 7-day median, while heat is at least 55. Data by CoinGecko API. Not financial advice.</p></details>
 </main>
-<footer>Data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a> (CoinGecko + GeckoTerminal onchain Solana pools). Not financial advice — heuristic ranking from public data.</footer>
+<footer>Data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a>. Not financial advice — heuristic ranking from market and onchain data.</footer>
 <script>
 const D=/*__DATA__*/null;
 const $=s=>document.querySelector(s);
