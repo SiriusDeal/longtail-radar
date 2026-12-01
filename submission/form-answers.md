@@ -26,7 +26,7 @@ Record from `submission/demo-script.md`. Upload, then paste the public link here
 
 ## Project name and one-line pitch
 
-Solana Narrative Rotation Radar — a daily Solana radar that flags which narratives are heating up before they trend, and names the early-leader tokens driving them.
+Turnvane — a daily Solana narrative rotation radar that flags which narratives are heating up before they trend, and names the early-leader tokens driving them.
 
 ---
 

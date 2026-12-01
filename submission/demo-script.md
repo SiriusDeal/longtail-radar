@@ -10,7 +10,7 @@ Suggested setup: 1280×720 or 1920×1080, dashboard scrolled to the top, voice-o
 
 On screen: the dashboard header and breakout alerts.
 
-Say: “Crypto Twitter is always asking where money is rotating next. This is the Solana Narrative Rotation Radar. Each day it answers two questions: which Solana narrative is heating up before it trends, and which early tokens are leading it. Data by CoinGecko API.”
+Say: “Crypto Twitter is always asking where money is rotating next. This is Turnvane, a Solana narrative rotation radar. Each day it answers two questions: which Solana narrative is heating up before it trends, and which early tokens are leading it. Data by CoinGecko API.”
 
 ### 0:20–0:55 — Today’s top three
 
@@ -54,5 +54,5 @@ Stop by 2:50 if you can; hard cutoff at 3:00.
 
 - Do not show `.env`, a terminal export of `COINGECKO_API_KEY`, or any network panel that could reveal the key.
 - If you include a terminal run, start it with the key already in the environment so you never type it.
-- Title the upload something like: “Solana Narrative Rotation Radar — Long Tail demo.”
+- Title the upload something like: “Turnvane — Solana narrative rotation radar, Long Tail demo.”
 - Make the video viewable by anyone with the link (YouTube unlisted, Loom, or X are all accepted).

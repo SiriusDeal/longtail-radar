@@ -8,7 +8,7 @@ Draft only. Do not publish, schedule, or send this until Josue approves the exac
 
 Which Solana narrative is heating up before it trends — and who is leading it early?
 
-I built a daily Narrative Rotation Radar for the @coingecko_api x @superteam Long Tail hackathon.
+I built Turnvane, a daily Solana narrative rotation radar, for the @coingecko_api x @superteam Long Tail hackathon.
 
 It scores Solana memes, AI agents, RWA, tokenized stocks, DePIN and more from CoinGecko market and onchain data, names early-leader tokens, and flags breakouts against each narrative’s own recent history.
 
@@ -29,7 +29,7 @@ Append one of these, only after the image or URL exists and is approved to share
 
 1/ Which Solana narrative is heating up before it trends?
 
-I built a daily Narrative Rotation Radar for the @coingecko_api x @superteam Long Tail hackathon. One snapshot: heat scores, breakout alerts, and early-leader tokens.
+I built Turnvane, a daily Solana narrative rotation radar, for the @coingecko_api x @superteam Long Tail hackathon. One snapshot: heat scores, breakout alerts, and early-leader tokens.
 
 2/ It uses CoinGecko categories and markets for the live picture, 14-day market-chart baskets so a breakout is unusual versus that narrative’s own history, and the Analyst megafilter to count new Solana pools in the last 24 hours.
 
