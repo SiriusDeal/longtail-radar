@@ -17,8 +17,17 @@ LOG="$ROOT/out/daily-run.log"
 redact() {
   python3 -c 'import os,sys; k=os.environ.get("COINGECKO_API_KEY","").strip(); d=sys.stdin.read(); sys.stdout.write(d.replace(k,"[redacted]") if k else d)'
 }
+set +e
 {
   echo "$(date -Iseconds) starting daily radar (key present: $([ -n "${COINGECKO_API_KEY:-}" ] && echo yes || echo no))"
   python3 "$ROOT/radar/radar.py"
-  echo "$(date -Iseconds) finished"
+  rc=$?
+  if [ $rc -eq 0 ]; then
+    TODAY="$(date -u +%F)"
+    if [ -s "$ROOT/out/history/$TODAY.json" ]; then echo "$(date -Iseconds) finished ok, snapshot out/history/$TODAY.json"; else echo "$(date -Iseconds) finished but NO snapshot for $TODAY"; rc=3; fi
+  else
+    echo "$(date -Iseconds) radar FAILED exit=$rc"
+  fi
+  exit $rc
 } 2>&1 | redact >> "$LOG"
+exit "${PIPESTATUS[0]}"

@@ -75,7 +75,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;paddi
 .hero-main:before{content:"";position:absolute;inset:-10% -10% auto 20%;height:340px;background:
     radial-gradient(circle at 70% 30%, rgba(153,69,255,.32), transparent 58%),
     radial-gradient(circle at 30% 80%, rgba(0,194,255,.18), transparent 55%),
-    radial-gradient(circle at 80% 90%, rgba(25,251,155,.12), transparent 50%);pointer-events:none}
+    radial-gradient(circle at 80% 90%, rgba(25,251,155,.12), transparent 50%);-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 74%);mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 74%);pointer-events:none}
 .kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sol-cyan);margin-bottom:10px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--sol-mint);box-shadow:0 0 0 4px var(--glow-green);display:inline-block}
 h1{font-family:Syne,sans-serif;font-weight:800;font-size:clamp(32px,5vw,52px);letter-spacing:-.045em;line-height:.95;margin:0 0 8px}
@@ -136,6 +136,46 @@ h1{font-family:Syne,sans-serif;font-weight:800;font-size:clamp(32px,5vw,52px);le
 .ticker-row:hover{background:rgba(153,69,255,.08)}
 .ticker-row b{color:var(--tx);font-weight:600;flex:0 1 auto;min-width:0}
 .ticker-row span{white-space:nowrap;color:#e4d7ff}
+
+/* called it */
+.called{margin:34px 0 6px}
+.called-card{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px 18px;background:linear-gradient(180deg,rgba(153,69,255,.08),rgba(0,194,255,.03) 60%,rgba(20,241,149,.04))}
+.called-card:before{content:"";position:absolute;inset:-30% 35% auto -10%;height:260px;background:radial-gradient(circle at 40% 40%,rgba(153,69,255,.26),transparent 62%),radial-gradient(circle at 80% 70%,rgba(20,241,149,.12),transparent 55%);-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 72%);pointer-events:none;z-index:0}
+.called-card>*:not(.hero-wind){position:relative;z-index:1}
+.called-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px 18px;flex-wrap:wrap;margin-bottom:12px}
+.called-head h3{font-family:Syne,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.03em;margin:0}
+.called-head p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.called-state{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sol-cyan);border:1px solid rgba(0,194,255,.3);background:rgba(0,194,255,.08);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.called-state .dot{width:6px;height:6px;box-shadow:0 0 0 3px rgba(25,251,155,.14)}
+.called-state.is-results{color:var(--sol-green);border-color:rgba(20,241,149,.32);background:rgba(20,241,149,.08)}
+.co-row{display:grid;grid-template-columns:minmax(0,1.5fr) 82px 116px 112px minmax(0,1.1fr);gap:12px;align-items:center;padding:10px 6px;border-top:1px solid rgba(168,150,255,.10);font-size:13px}
+.co-row.co-th{border-top:0;padding:4px 6px 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.co-name{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;color:var(--tx)}
+.co-name span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-kind{flex:0 0 auto;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 7px;border:1px solid rgba(153,69,255,.4);background:rgba(153,69,255,.14);color:#e4d7ff}
+.co-kind.early{border-color:rgba(0,194,255,.35);background:rgba(0,194,255,.10);color:#bfeeff}
+.co-date,.co-heat{color:var(--mut);font-variant-numeric:tabular-nums}
+.co-heat b{color:var(--tx);font-weight:600}
+.co-heat i{font-style:normal;color:var(--dim);padding:0 4px}
+.co-mc{font-weight:700;font-variant-numeric:tabular-nums}
+.co-mc.up{color:var(--good)}.co-mc.dn{color:var(--bad)}.co-mc.wait{color:var(--dim);font-weight:500;font-size:12px}
+.co-lead{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.co-lead span{font-size:11px;font-weight:600;border:1px solid var(--line);background:rgba(153,69,255,.07);border-radius:999px;padding:2px 8px;color:#e4d7ff}
+.co-lead span em{font-style:normal;margin-left:5px}
+.co-lead span em.up{color:var(--good)}.co-lead span em.dn{color:var(--bad)}
+.co-lab{display:none}
+.called-more{margin:8px 0 0;background:none;border:1px solid var(--line);color:var(--mut);font:inherit;font-size:12px;border-radius:999px;padding:6px 14px;cursor:pointer}
+.called-note{margin:12px 2px 0;color:var(--dim);font-size:12px;max-width:78ch}
+@media (max-width:720px){
+  .called-card{padding:18px 16px 14px}
+  .co-row.co-th{display:none}
+  .co-row{grid-template-columns:1fr auto;gap:4px 12px;padding:11px 2px}
+  .co-name{grid-column:1}.co-mc{grid-column:2;grid-row:1;text-align:right}
+  .co-date{grid-column:1;font-size:12px}.co-heat{grid-column:2;grid-row:2;text-align:right;font-size:12px}
+  .co-lead{grid-column:1/-1}
+  .co-lab{display:inline;color:var(--dim)}
+  .called-state{white-space:normal}
+}
 
 /* table / list */
 .section-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px}
@@ -244,6 +284,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
   </div>
   <div class="table-wrap"><table id="tbl"></table></div>
   <div class="cards" id="cards"></div>
+
+  <section class="called" id="called" hidden></section>
 
   <details>
     <summary>How the heat score works</summary>
@@ -355,6 +397,44 @@ function initTicker(root){
   start();
 }
 
+const fmtDay = iso => { const d=new Date(iso+'T12:00:00Z'); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}); };
+function renderCalled(c){
+  const root = $('#called');
+  if (!c || !c.entries || !c.entries.length){ root.hidden = true; return; }
+  const since = fmtDay(c.since);
+  const results = c.state === 'results';
+  const snaps = c.snapshots + (c.snapshots===1 ? ' snapshot' : ' snapshots');
+  const state = results
+    ? `<span class="called-state is-results"><span class="dot"></span>${c.up} of ${c.measured} up since flagged · since ${since}</span>`
+    : `<span class="called-state"><span class="dot"></span>Tracking since ${since} · ${snaps}</span>`;
+  const sub = results
+    ? 'Every narrative we flagged, and what its Solana market cap did next.'
+    : 'Every narrative we flag is logged with its date and heat. Outcomes appear after the next daily run.';
+  const cap = 8;
+  const row = (e,i) => {
+    const kind = e.kind==='breakout' ? '<span class="co-kind">Breakout</span>' : '<span class="co-kind early">Early heat</span>';
+    const heat = e.days>0 && e.heat_now!=null
+      ? `<b>${e.heat_then.toFixed(1)}</b><i>→</i><b>${e.heat_now.toFixed(1)}</b>` : `<b>${e.heat_then.toFixed(1)}</b>`;
+    const mc = e.mcap_chg!=null ? `<span class="co-mc ${e.mcap_chg>=0?'up':'dn'}">${pc(e.mcap_chg)}</span>`
+      : `<span class="co-mc wait">${e.days>0?'–':'Day 0'}</span>`;
+    const moves = (e.leader_moves||[]).length ? e.leader_moves : (e.leaders_then||[]).map(s=>({symbol:s,chg:null}));
+    const lead = moves.map(m=>`<span>${m.symbol}${m.chg!=null?`<em class="${m.chg>=0?'up':'dn'}">${pc(m.chg,0)}</em>`:''}</span>`).join('');
+    return `<div class="co-row${i>=cap?' co-extra':''}"${i>=cap?' hidden':''}><div class="co-name"><span class="nm">${e.name}</span>${kind}</div><div class="co-date"><span class="co-lab">Flagged </span>${fmtDay(e.flagged)}</div><div class="co-heat"><span class="co-lab">Heat </span>${heat}</div>${mc}<div class="co-lead">${lead}</div></div>`;
+  };
+  const more = c.entries.length>cap ? `<button type="button" class="called-more" id="called-more">Show all ${c.entries.length}</button>` : '';
+  const note = results
+    ? `Heat and Solana-token market cap at the moment each narrative was first flagged vs. the latest snapshot (${fmtDay(c.latest)}). ${c.span_days} day${c.span_days===1?'':'s'} of history, so read this as early evidence, not a track record.`
+    : `Tracking since ${since}. Nothing is back-filled: each row is the first snapshot that flagged the narrative. Market-cap change since flag fills in once a second daily snapshot exists.`;
+  root.innerHTML = `<div class="called-card">
+    <svg class="hero-wind" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9945FF" stop-opacity="0"/><stop offset=".35" stop-color="#9945FF" stop-opacity=".6"/><stop offset=".65" stop-color="#00C2FF" stop-opacity=".7"/><stop offset="1" stop-color="#14F195" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#cw)" stroke-linecap="round"><path class="ribbon r-a" stroke-width="1.2" d="M-40 60 C 160 20, 340 110, 560 50 S 760 20, 860 70"/><path class="ribbon r-c" stroke-width="1.1" d="M-30 150 C 200 100, 420 190, 640 130 S 800 100, 880 150"/></g></svg>
+    <div class="called-head"><div><h3>Called it</h3><p>${sub}</p></div>${state}</div>
+    <div class="called-list"><div class="co-row co-th"><div>Narrative</div><div>Flagged</div><div>Heat</div><div>Mcap since</div><div>Early leaders</div></div>${c.entries.map(row).join('')}</div>
+    ${more}<p class="called-note">${note}</p></div>`;
+  root.hidden = false;
+  const btn = $('#called-more');
+  if (btn) btn.addEventListener('click', ()=>{ root.querySelectorAll('.co-extra').forEach(r=>r.hidden=false); btn.remove(); });
+}
+
 (function render(){
   if (!D) return;
   const list = D.narratives || [];
@@ -365,6 +445,7 @@ function initTicker(root){
   const alerts = $('#alerts');
   alerts.innerHTML = renderTicker(br);
   initTicker(alerts);
+  renderCalled(D.calledit);
 
   const bl = top && top.baseline;
   const why = top && top.breakout && (top.breakout_reasons||[])[0]

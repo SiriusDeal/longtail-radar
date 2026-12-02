@@ -56,3 +56,7 @@ Stop by 2:50 if you can; hard cutoff at 3:00.
 - If you include a terminal run, start it with the key already in the environment so you never type it.
 - Title the upload something like: “Turnvane — Solana narrative rotation radar, Long Tail demo.”
 - Make the video viewable by anyone with the link (YouTube unlisted, Loom, or X are all accepted).
+
+## Draft recording (v1)
+
+A captions-only, music-free draft (about 2:27) was recorded from the live preview site with a headless browser. It is kept outside the repo (`/workspace/longtail-radar-media/turnvane-demo-v1.mp4`) and is not uploaded anywhere. It follows the beats above and adds the “Called it” tracker (“tracking since Dec 1”). Re-record or add a voice-over before submitting if you want the full spoken script.

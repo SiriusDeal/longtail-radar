@@ -26,7 +26,17 @@ Then open `docs/index.html` in a browser. The runner also writes `out/latest.jso
 
 When `COINGECKO_API_KEY` is set, requests go to `https://pro-api.coingecko.com/api/v3` with the `x-cg-pro-api-key` header. Otherwise it falls back to public `api.coingecko.com` and `api.geckoterminal.com`. **Never commit the real key.** It is never printed, logged, cached, or written into output. Cache filenames are a hash of path + query only. See `.env.example`.
 
-A local daily job can accumulate snapshots at 9:00 AM America/New_York (see `scripts/schedule-daily.py`).
+### Daily history and the “Called it” tracker
+
+A local daily job takes one snapshot per day at 9:00 AM America/New_York and keeps it in `out/history/<date>.json`. The dashboard’s **Called it** section reads those files: for each narrative it shows the first day it was flagged (breakout, or early heat ≥ 55), its heat then vs now, and the Solana-token market-cap change since. It is honest by construction: nothing is back-filled, and with fewer than two daily snapshots it shows a plain “Tracking since …” state instead of results.
+
+```bash
+python3 scripts/check-daily.py          # scheduler alive? snapshots present? any missing days? (never prints the key)
+python3 scripts/check-daily.py --fix    # ...and restart the scheduler if it is down
+bash scripts/ensure-daily.sh            # idempotent restart guard
+```
+
+The scheduler (`scripts/schedule-daily.py`) retries a failed run, catches up if it was restarted after 9 AM without a snapshot, writes a heartbeat, and logs every run to `out/daily-run.log` (key redacted).
 
 ## Screenshots
 
@@ -41,6 +51,14 @@ A local daily job can accumulate snapshots at 9:00 AM America/New_York (see `scr
 ![Mobile dashboard](docs/screenshots/04-mobile.png)
 
 *The same snapshot on a narrow screen — hero, runners-up, and a card list instead of the table.*
+
+![Called it — tracking since Dec 1](docs/screenshots/05-called-it-desktop.png)
+
+*“Called it”: every flagged narrative with its flag date and heat; market-cap-since fills in as daily snapshots accumulate.*
+
+![Called it on mobile](docs/screenshots/06-called-it-mobile.png)
+
+*The same tracker on a narrow screen.*
 
 ## How CoinGecko API is used
 

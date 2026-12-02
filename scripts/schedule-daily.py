@@ -15,6 +15,10 @@ CFG = Path.home() / ".config" / "longtail-radar"
 PID_PATH = CFG / "scheduler.pid"
 ENV_FILE = Path(os.environ.get("LONGTAIL_RADAR_ENV", str(CFG / "env")))
 LOG = ROOT / "out" / "daily-run.log"
+HIST = ROOT / "out" / "history"
+HEARTBEAT = CFG / "scheduler.heartbeat"
+RETRIES = 2            # extra attempts if a run produces no history file
+RETRY_WAIT = 600       # seconds between attempts
 RUNNER = ROOT / "scripts" / "run-daily.sh"
 
 
@@ -42,6 +46,37 @@ def load_env():
         k, v = k.strip(), v.strip().strip('"').strip("'")
         if k and k not in os.environ:
             os.environ[k] = v
+
+
+def today_snapshot_exists():
+    """Radar names snapshots by UTC date; 09:00 ET (14:00/15:00 UTC) shares that date."""
+    return (HIST / (dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d") + ".json")).is_file()
+
+
+def run_once(reason):
+    """Run the radar; retry a couple of times if no snapshot for today appears."""
+    for attempt in range(1, RETRIES + 2):
+        log(f"firing daily run ({reason}, attempt {attempt})")
+        try:
+            r = subprocess.run(["bash", str(RUNNER)], cwd=str(ROOT), check=False, timeout=900)
+            log(f"runner exit={r.returncode}")
+        except Exception as e:
+            log(f"run failed: {e}")
+        if today_snapshot_exists():
+            log("snapshot present for today")
+            return True
+        if attempt <= RETRIES:
+            log(f"no snapshot yet, retrying in {RETRY_WAIT}s")
+            time.sleep(RETRY_WAIT)
+    log("GIVING UP for today: no snapshot written")
+    return False
+
+
+def beat(nxt):
+    try:
+        HEARTBEAT.write_text(f"{dt.datetime.now(TZ).isoformat(timespec='seconds')} pid={os.getpid()} next={nxt.isoformat(timespec='minutes')}\n")
+    except Exception:
+        pass
 
 
 def next_0900(now=None):
@@ -98,19 +133,21 @@ def main():
     has_key = bool(os.environ.get("COINGECKO_API_KEY", "").strip())
     log(f"started pid={os.getpid()} has_key={has_key}")
     print(f"daily scheduler started, 09:00 America/New_York, has_key={has_key}")
+    # catch-up: if (re)started after 09:00 ET and today's snapshot is missing, take it now
+    now = dt.datetime.now(TZ)
+    same_day = now.strftime("%Y-%m-%d") == dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    if now.hour >= 9 and same_day and not today_snapshot_exists():
+        run_once("catch-up after start")
     while True:
         nxt = next_0900()
         log(f"next run at {nxt.isoformat()}")
         while True:
+            beat(nxt)
             remaining = (nxt - dt.datetime.now(TZ)).total_seconds()
             if remaining <= 0:
                 break
             time.sleep(min(remaining, 60))
-        log("firing daily run")
-        try:
-            subprocess.run(["bash", str(RUNNER)], cwd=str(ROOT), check=False, timeout=900)
-        except Exception as e:
-            log(f"run failed: {e}")
+        run_once("scheduled 09:00 ET")
         time.sleep(5)
 
 

@@ -424,9 +424,87 @@ def write_md(res):
     open(os.path.join(OUT, "snapshot.md"), "w").write("\n".join(L))
 
 
+EARLY_HEAT_MIN = 55.0   # not a breakout, but already running hot
+
+
+def _load_history(current=None):
+    """All daily snapshots in out/history (oldest first); `current` fills in today if missing."""
+    hdir = os.path.join(OUT, "history")
+    snaps = {}
+    for name in sorted(os.listdir(hdir)) if os.path.isdir(hdir) else []:
+        if name.endswith(".json"):
+            try:
+                d = json.load(open(os.path.join(hdir, name)))
+                snaps[d.get("date") or name[:-5]] = d
+            except Exception:
+                continue
+    if current and current.get("date") and current["date"] not in snaps:
+        snaps[current["date"]] = current
+    return [snaps[k] for k in sorted(snaps)]
+
+
+def build_calledit(current=None):
+    """'Called it' tracker: for each narrative, the first day it was flagged (breakout or
+    early heat), its heat then vs now, and the Solana market-cap change since. Built only from
+    real snapshots; with <2 daily snapshots no outcome is shown (state = 'tracking')."""
+    snaps = _load_history(current)
+    if not snaps:
+        return None
+    latest = snaps[-1]
+    today = {n["id"]: n for n in latest["narratives"]}
+    first = {}
+    for sn in snaps:
+        for n in sn["narratives"]:
+            kind = "breakout" if n.get("breakout") else ("early heat" if n.get("heat", 0) >= EARLY_HEAT_MIN else None)
+            if kind and n["id"] not in first:
+                first[n["id"]] = (sn, n, kind)
+    d0 = dt.date.fromisoformat(snaps[0]["date"])
+    d1 = dt.date.fromisoformat(latest["date"])
+    entries = []
+    for nid, (sn, n, kind) in first.items():
+        now = today.get(nid)
+        days = (d1 - dt.date.fromisoformat(sn["date"])).days
+        e = {"id": nid, "name": n["name"], "kind": kind, "flagged": sn["date"],
+             "flagged_at": sn.get("generated_at"), "days": days,
+             "heat_then": n["heat"], "rank_then": n.get("rank"),
+             "mcap_then": n.get("sol_mcap"),
+             "leaders_then": [l["symbol"] for l in (n.get("leaders") or [])[:3]],
+             "heat_now": None, "rank_now": None, "mcap_now": None, "mcap_chg": None}
+        if now:
+            e["heat_now"], e["rank_now"], e["mcap_now"] = now["heat"], now.get("rank"), now.get("sol_mcap")
+            if days > 0 and n.get("sol_mcap") and now.get("sol_mcap"):
+                e["mcap_chg"] = round((now["sol_mcap"] / n["sol_mcap"] - 1) * 100, 1)
+            # early leaders: price/mcap move for tokens named at flag time that are still listed
+            then_l = {l["id"]: l for l in (n.get("leaders") or [])}
+            mv = []
+            if days > 0:
+                for l in (now.get("leaders") or []):
+                    t = then_l.get(l["id"])
+                    if t and t.get("mcap") and l.get("mcap"):
+                        mv.append({"symbol": l["symbol"], "chg": round((l["mcap"] / t["mcap"] - 1) * 100, 1)})
+            e["leader_moves"] = mv[:3]
+        entries.append(e)
+    entries.sort(key=lambda e: (-e["days"], -(e["heat_then"] or 0)))
+    measured = [e for e in entries if e["mcap_chg"] is not None]
+    return {
+        "since": snaps[0]["date"], "latest": latest["date"], "snapshots": len(snaps),
+        "span_days": (d1 - d0).days,
+        "state": "results" if len(snaps) >= 2 and measured else "tracking",
+        "flagged": len(entries), "measured": len(measured),
+        "up": sum(1 for e in measured if e["mcap_chg"] > 0),
+        "rules": {"breakout": "see how the heat score works", "early_heat_min": EARLY_HEAT_MIN},
+        "entries": entries,
+    }
+
+
 def write_html(res):
     tpl = open(os.path.join(ROOT, "docs", "template.html")).read()
-    open(os.path.join(ROOT, "docs", "index.html"), "w").write(tpl.replace("/*__DATA__*/null", json.dumps(res)))
+    data = dict(res)
+    try:
+        data["calledit"] = build_calledit(res)
+    except Exception as e:  # never break the dashboard over the tracker
+        print("calledit skipped:", type(e).__name__, e)
+    open(os.path.join(ROOT, "docs", "index.html"), "w").write(tpl.replace("/*__DATA__*/null", json.dumps(data)))
 
 
 if __name__ == "__main__":
