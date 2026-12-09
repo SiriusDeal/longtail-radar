@@ -15,6 +15,7 @@ CFG = Path.home() / ".config" / "longtail-radar"
 PID_PATH = CFG / "scheduler.pid"
 ENV_FILE = Path(os.environ.get("LONGTAIL_RADAR_ENV", str(CFG / "env")))
 LOG = ROOT / "out" / "daily-run.log"
+PERSIST_LOG = CFG / "daily-run.log"   # survives if out/ is wiped
 HIST = ROOT / "out" / "history"
 HEARTBEAT = CFG / "scheduler.heartbeat"
 RETRIES = 2            # extra attempts if a run produces no history file
@@ -31,8 +32,13 @@ def _redact(s):
 def log(msg):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     line = f"{dt.datetime.now(TZ).isoformat(timespec='seconds')} scheduler: {_redact(msg)}\n"
-    with open(LOG, "a") as fh:
-        fh.write(line)
+    for path in (LOG, PERSIST_LOG):
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with open(path, "a") as fh:
+                fh.write(line)
+        except Exception:
+            pass
 
 
 def load_env():
@@ -90,8 +96,11 @@ def next_0900(now=None):
 def pid_is_live(pid):
     try:
         os.kill(pid, 0)
-        return True
     except OSError:
+        return False
+    try:
+        return b"schedule-daily" in Path(f"/proc/{pid}/cmdline").read_bytes()
+    except Exception:
         return False
 
 
@@ -133,11 +142,20 @@ def main():
     has_key = bool(os.environ.get("COINGECKO_API_KEY", "").strip())
     log(f"started pid={os.getpid()} has_key={has_key}")
     print(f"daily scheduler started, 09:00 America/New_York, has_key={has_key}")
-    # catch-up: if (re)started after 09:00 ET and today's snapshot is missing, take it now
-    now = dt.datetime.now(TZ)
-    same_day = now.strftime("%Y-%m-%d") == dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
-    if now.hour >= 9 and same_day and not today_snapshot_exists():
-        run_once("catch-up after start")
+    # catch-up: if the most recent 09:00 ET slot has passed and that slot's snapshot
+    # (named by the UTC date, which matches the ET date at 09:00 ET) is missing, take it now.
+    now_et = dt.datetime.now(TZ)
+    slot = now_et.replace(hour=9, minute=0, second=0, microsecond=0)
+    if now_et < slot:
+        slot -= dt.timedelta(days=1)
+    expected = slot.strftime("%Y-%m-%d")
+    utc_today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    # Skip if the slot's file exists, or if a snapshot was already taken for the current
+    # UTC date (e.g. a manual evening run after 19:00 ET, which radar names with the next UTC day).
+    if not (HIST / (expected + ".json")).is_file() and not (HIST / (utc_today + ".json")).is_file():
+        run_once(f"catch-up after start; missing {expected}")
+    else:
+        log(f"catch-up not needed (slot {expected}, utc today {utc_today})")
     while True:
         nxt = next_0900()
         log(f"next run at {nxt.isoformat()}")
