@@ -347,15 +347,17 @@ function chips(leaders, n=4){
 function badge(n){ return n.breakout ? '<span class="badge break">Breakout</span>' : ''; }
 function shortName(n){ return String(n.name||'').replace(/\s+Ecosystem$/i,''); }
 function shortAlert(n){
-  const bl = n.baseline || {};
-  const bits = [];
-  if (bl.z != null && isFinite(bl.z)) bits.push((bl.z>=0?'+':'')+bl.z.toFixed(1)+'σ');
-  if (bl.accel != null && isFinite(bl.accel)) bits.push('accel '+(bl.accel>=0?'+':'')+bl.accel.toFixed(1)+'pp');
+  // Show why the narrative actually broke out (its recorded reasons), not baseline σ/accel
+  // that may be flat or negative when the breakout was triggered by a heat/rank jump.
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const reasons = (n.breakout_reasons||[]).map(r => String(r).replace(/\s+vs\s+\d{4}-\d{2}-\d{2}/, ' vs prior')
+    .replace(/basket 1d mcap move is ([\d.]+σ) above its prior 7d days.*/, '1d move $1 above its prior week'));
+  let bits = reasons.slice(0,2);
   if (!bits.length){
     const pools = (n.onchain&&n.onchain.new_pools)||0;
-    bits.push(pools ? pools+' new pools' : ((n.breakout_reasons||[])[0]||'breakout'));
+    bits = [pools ? pools+' new pools' : 'breakout'];
   }
-  return '<b>'+shortName(n)+'</b> '+bits.join(' · ');
+  return '<b>'+esc(shortName(n))+'</b> '+esc(bits.join(' · '));
 }
 function renderTicker(br){
   if (!br.length) return '';

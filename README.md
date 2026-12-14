@@ -2,18 +2,18 @@
 
 A Solana narrative rotation radar that flags which narratives are heating up before they trend, and names the early-leader tokens driving them.
 
+**Live app:** https://turnvane.pages.dev/
+
 Built 1–15 Dec 2026 for the [CoinGecko API × Superteam Long Tail](https://superteam.fun/earn/hackathon/long-tail) hackathon (Analytics, Data & Media track). The repo folder is still `longtail-radar`.
 
 **Data by [CoinGecko API](https://www.coingecko.com/en/api).** Not financial advice.
-
-![Turnvane dashboard — today’s front, heat gauges, and the full rotation](docs/screenshots/01-dashboard.png)
 
 ## Setup
 
 Stdlib only, Python 3.9+. No backend.
 
 ```bash
-git clone <this-repo>
+git clone https://github.com/SiriusDeal/longtail-radar.git
 cd longtail-radar
 cp .env.example .env
 # optional but recommended: paste an Analyst/Pro key into .env
@@ -40,25 +40,23 @@ The scheduler (`scripts/schedule-daily.py`) retries a failed run, catches up if 
 
 ## Screenshots
 
-![Today’s front — top narrative, heat gauge, sparkline, and early-leader chips](docs/screenshots/02-top-narratives.png)
+All four screenshots are from the live app, snapshot 2026-12-14.
 
-*Today’s front, circular heat gauges, 14-day basket sparklines, and early-leader tokens.*
+![Today’s front — top narrative, heat gauge, sparkline, early-leader chips, and the breakout ticker](docs/screenshots/02-top-narratives.png)
+
+*Today’s front, circular heat gauges, 14-day basket sparklines, early-leader tokens, and the rotating breakout ticker.*
 
 ![The rotation table](docs/screenshots/03-rank-table.png)
 
 *Every tracked narrative in one table: 14-day trend, heat bar, median moves, new and trending Solana pools, and the top early leader.*
 
+![Called it — accountability tracker](docs/screenshots/05-called-it-desktop.png)
+
+*“Called it”: every flagged narrative with its flag date and heat then vs now, plus the Solana-token market-cap change since it was flagged. Nothing is back-filled.*
+
 ![Mobile dashboard](docs/screenshots/04-mobile.png)
 
-*The same snapshot on a narrow screen — hero, runners-up, and a card list instead of the table.*
-
-![Called it — tracking since Dec 1](docs/screenshots/05-called-it-desktop.png)
-
-*“Called it”: every flagged narrative with its flag date and heat; market-cap-since fills in as daily snapshots accumulate.*
-
-![Called it on mobile](docs/screenshots/06-called-it-mobile.png)
-
-*The same tracker on a narrow screen.*
+*The same snapshot on a narrow screen — hero, runners-up, and the breakout ticker.*
 
 ## How CoinGecko API is used
 
